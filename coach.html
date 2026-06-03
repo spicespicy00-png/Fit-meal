@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>👑 AI营养教练 & 中式养生高定舱 🪐</title>
+    <style>
+        /* ==========================================
+           1. 全局多巴胺风格 + 新中式翡翠绿国潮变量
+           ========================================== */
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --member-gradient: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            --accent-orange: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+            --bg-color: #f0f3ff;
+            --card-bg: rgba(255, 255, 255, 0.92);
+            --text-main: #2d3436;
+            --text-light: #636e72;
+            --border-radius: 24px;
+            --card-shadow: 0 20px 40px rgba(0,0,0,0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'PingFang SC', 'Microsoft YaHei', 'Segoe UI Emoji', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='%2817, 153, 142%29' fill-opacity='0.03'%3E%3Cpath fill-rule='evenodd' d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43 0c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            color: var(--text-main);
+            padding-bottom: 60px;
+        }
+
+        .container {
+            max-width: 550px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 25px 22px;
+            box-shadow: var(--card-shadow);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.6);
+            margin-bottom: 25px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 8px;
+            background: var(--member-gradient);
+        }
+
+        h1 {
+            text-align: center;
+            background: var(--member-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 20px;
+            font-size: 26px;
+            font-weight: 800;
+        }
+
+        h2 {
+            font-size: 18px;
+            font-weight: 800;
+            color: #11998e;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* ==========================================
+           2. 交互标签/选择器（针对痛点1：完美优化间距）
+           ========================================== */
+        .selector-box-wrapper {
+            background: rgba(17, 153, 142, 0.04); 
+            padding: 20px 18px; 
+            border-radius: 18px; 
+            margin-bottom: 25px;
+            border: 1px dashed rgba(17, 153, 142, 0.15);
+        }
+
+        .selector-group {
+            margin-bottom: 28px; /* 拉开“体质”与“口味”两个大组的间距 */
+        }
+        
+        .selector-group:last-child {
+            margin-bottom: 0; /* 最后一个大组不需要额外间距 */
+        }
+
+        .selector-title {
+            font-size: 14px;
+            font-weight: bold;
+            color: var(--text-main);
+            margin-bottom: 12px; /* 拉开标题与下方按钮的距离 */
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .chips-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px 10px; /* 重点修复：第一个值12px代表按钮折行时的上下间距，彻底防止堆叠 */
+        }
+
+        .chip-input { display: none; }
+        
+        .chip-label {
+            display: inline-block;
+            padding: 9px 15px;
+            background: #fff;
+            border: 2px solid #e2e8f0;
+            border-radius: 18px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            color: var(--text-light);
+            user-select: none;
+        }
+
+        .chip-input:checked + .chip-label {
+            background: var(--member-gradient);
+            color: white;
+            border-color: transparent;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 12px rgba(17, 153, 142, 0.25);
+        }
+
+        /* ==========================================
+           3. 进度条与三餐展示卡片
+           ========================================== */
+        .progress-box {
+            background: #fff;
+            border-radius: 16px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.01);
+        }
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            font-weight: bold;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+        .progress-bar-bg {
+            width: 100%;
+            height: 12px;
+            background: #e2e8f0;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+        .progress-bar-fill {
+            height: 100%;
+            background: var(--member-gradient);
+            width: 0%;
+            transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .macro-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+        .macro-item {
+            background: #f8fafc;
+            padding: 10px;
+            border-radius: 12px;
+            text-align: center;
+        }
+        .macro-name { font-size: 12px; font-weight: bold; color: var(--text-light); }
+        .macro-val { font-size: 14px; font-weight: 800; margin: 4px 0; color: var(--text-main); }
+
+        .coach-bubble {
+            background: #f0fdf4;
+            border-left: 5px solid #22c55e;
+            padding: 12px 15px;
+            border-radius: 12px;
+            font-size: 13px;
+            margin-bottom: 10px;
+            color: #166534;
+            line-height: 1.5;
+        }
+
+        .grid-2-col {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+        
+        /* 针对超小屏幕进行流式优化 */
+        @media (max-width: 440px) {
+            .grid-2-col { grid-template-columns: 1fr; }
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 16px;
+            padding: 15px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+            border: 1px solid #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: all 0.3s;
+        }
+        .product-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(17, 153, 142, 0.1);
+        }
+        .product-name { font-weight: 800; font-size: 15px; color: var(--text-main); margin-bottom: 4px; }
+        .product-meta { font-size: 11px; color: var(--text-light); margin-bottom: 8px; line-height: 1.4; }
+        
+        .btn-mini {
+            width: 100%;
+            padding: 7px;
+            background: #f1f5f9;
+            border: none;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: bold;
+            cursor: pointer;
+            color: #475569;
+            transition: all 0.2s;
+        }
+        .btn-mini:hover { background: #e2e8f0; color: var(--text-main); }
+
+        .btn-action-group {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        .btn-main {
+            padding: 14px;
+            border: none;
+            border-radius: 14px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .btn-main-green { background: var(--member-gradient); color: white; }
+        .btn-main-gray { background: #e2e8f0; color: var(--text-main); }
+        .btn-main:active { transform: scale(0.98); }
+
+        .inner-loading {
+            display: none;
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255,255,255,0.9);
+            z-index: 5;
+            flex-direction: column;
+            align-items: center; justify-content: center;
+        }
+
+        .error-card { text-align: center; padding: 40px 20px; background: white; border-radius: var(--border-radius); box-shadow: var(--card-shadow); }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="card" id="coach-main-card" style="display: none;">
+            
+            <div class="inner-loading" id="coach-loading">
+                <span style="font-size:32px; animation: spin 1.2s infinite linear; display:inline-block;">✨</span>
+                <span style="margin-top:10px; font-weight:bold; color:#11998e; font-size:13px;">AI正在重组中式高定风味...</span>
+            </div>
+
+            <h1>👑 AI营养教练 & 养生舱</h1>
+
+            <div class="selector-box-wrapper">
+                <div class="selector-group">
+                    <div class="selector-title">🧘‍♂️ 国潮中医体质调理 (多选)</div>
+                    <div class="chips-container">
+                        <label><input type="checkbox" class="chip-input cons-cb" value="unknown" checked onchange="handlePreferenceChange(this)"><span class="chip-label">🤔 不清楚(默认)</span></label>
+                        <label><input type="checkbox" class="chip-input cons-cb" value="peace" onchange="handlePreferenceChange(this)"><span class="chip-label">🍀 平和体质</span></label>
+                        <label><input type="checkbox" class="chip-input cons-cb" value="qi" onchange="handlePreferenceChange(this)"><span class="chip-label">💨 气虚体质</span></label>
+                        <label><input type="checkbox" class="chip-input cons-cb" value="blood" onchange="handlePreferenceChange(this)"><span class="chip-label">🩸 血虚体质</span></label>
+                        <label><input type="checkbox" class="chip-input cons-cb" value="damp" onchange="handlePreferenceChange(this)"><span class="chip-label">🌧️ 湿气重</span></label>
+                    </div>
+                </div>
+
+                <div class="selector-group">
+                    <div class="selector-title">🌶️ 懂你的挑剔胃口 (多选)</div>
+                    <div class="chips-container">
+                        <label><input type="checkbox" class="chip-input taste-cb" value="light" checked onchange="handleTasteChange(this)"><span class="chip-label">🍃 清淡</span></label>
+                        <label><input type="checkbox" class="chip-input taste-cb" value="sweet" onchange="handleTasteChange(this)"><span class="chip-label">🍯 偏甜</span></label>
+                        <label><input type="checkbox" class="chip-input taste-cb" value="salty" onchange="handleTasteChange(this)"><span class="chip-label">🧂 偏咸</span></label>
+                        <label><input type="checkbox" class="chip-input taste-cb" value="sour" onchange="handleTasteChange(this)"><span class="chip-label">🍋 偏酸</span></label>
+                        <label><input type="checkbox" class="chip-input taste-cb" value="spicy" onchange="handleTasteChange(this)"><span class="chip-label">🔥 偏辣</span></label>
+                        <label><input type="checkbox" class="chip-input taste-cb" value="none" onchange="handleTasteChange(this)"><span class="chip-label">😐 无特殊偏好</span></label>
+                    </div>
+                </div>
+            </div>
+
+            <h2>📊 模块1：今日营养动态分析</h2>
+            <div class="progress-box">
+                <div class="progress-info">
+                    <div class="progress-line progress-header">
+                        <span>🔥 今日已摄入热量</span>
+                        <span id="cal-text">0 / 0 kcal</span>
+                    </div>
+                    <div class="progress-bar-bg">
+                        <div class="progress-bar-fill" id="cal-progress"></div>
+                    </div>
+                </div>
+                
+                <div class="macro-grid">
+                    <div class="macro-item">
+                        <div class="macro-name">🍗 蛋白质</div>
+                        <div class="macro-val" id="p-text">0 / 0g</div>
+                    </div>
+                    <div class="macro-item">
+                        <div class="macro-name">🍚 碳水化合物</div>
+                        <div class="macro-val" id="c-text">0 / 0g</div>
+                    </div>
+                    <div class="macro-item">
+                        <div class="macro-name">🥑 优质脂肪</div>
+                        <div class="macro-val" id="f-text">0 / 0g</div>
+                    </div>
+                </div>
+            </div>
+
+            <h2>🧠 模块2：AI 营养教练精准备忘录</h2>
+            <div id="coach-tips-zone"></div>
+
+            <h2 style="margin-top: 20px;">🍵 模块3：时令中式养生茶饮</h2>
+            <div class="grid-2-col" id="drink-zone"></div>
+
+            <h2 style="margin-top: 20px;">🍱 模块4：懂你的高定口味美食</h2>
+            <div style="font-size:12px; color:var(--text-light); margin-bottom:10px;" id="algo-tip">正在实时演算口味与安全排序...</div>
+            <div class="grid-2-col" id="recipe-zone"></div>
+
+            <div class="btn-action-group">
+                <button class="btn-main btn-main-green" onclick="alert('🎉 恭喜！已将当前高定菜谱与茶饮打包注入明天的饮食计划中！')">✨ 将全套打包加入明日食谱</button>
+                <button class="btn-main btn-main-gray" onclick="shuffleRecipes()">🔄 换一批</button>
+            </div>
+
+            <button class="btn-main" style="width: 100%; margin-top: 15px; background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%); color: #2d3436; box-shadow: 0 8px 20px rgba(255, 154, 158, 0.4); border: none;" onclick="window.location.href='diet.html'">
+                🗓️ 去看看我的一周食谱 🚀
+            </button>
+
+            <div style="text-align: center; margin-top: 15px;">
+                <a href="recipe.html" style="color:#11998e; font-size:13px; font-weight:bold; text-decoration:none;">⬅️ 返回基础食谱页</a>
+            </div>
+        </div>
+
+        <div class="error-card" id="coach-error-block" style="display: none;">
+            <h2 style="font-size: 50px; justify-content:center;">👑</h2>
+            <h3 style="margin-top: 15px; color: var(--text-main);">此页为高定AI营养舱</h3>
+            <p style="color: var(--text-light); margin-top: 10px; font-size: 14px;">需要读取您前两步的评估数据。请先前往第一页创建档案哦~</p>
+            <a href="index.html" class="btn-main btn-main-green" style="text-decoration: none; margin-top: 20px; display:inline-flex;">🏃‍♂️ 火速去测评建档</a>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * =================================================================
+         * 核心数据规范与三层高定匹配算法
+         * =================================================================
+         */
+        let globalHealthData = null;
+        let selectedConstitution = 'unknown';
+        let selectedTastes = ['light'];
+
+        // 1. 扩容后的养生茶饮数据库
+        const drinkDatabase = [
+            { name: "赤小豆薏仁水", effect: "帮助祛湿，适合久坐久看手机人群", difficulty: "⭐", time: "上午", forCons: ["damp"] },
+            { name: "冬瓜荷叶茯苓茶", effect: "利水消肿，带走身体油腻感", difficulty: "⭐", time: "下午", forCons: ["damp"] },
+            { name: "黄芪枸杞参片饮", effect: "补气养神，拉满运动恢复期Buff", difficulty: "⭐", time: "下午", forCons: ["qi"] },
+            { name: "党参红枣生姜茶", effect: "益气健脾，适合体寒怕冷星人", difficulty: "⭐", time: "上午", forCons: ["qi"] },
+            { name: "红枣桂圆黑糖茶", effect: "温阳补血，让运动后面色更红润", difficulty: "⭐", time: "上午", forCons: ["blood"] },
+            { name: "桑椹阿胶燕麦饮", effect: "滋阴补血，会员强推夜间轻养生", difficulty: "⭐", time: "下午", forCons: ["blood"] },
+            { name: "清热菊花决明子", effect: "清肝明目，熬夜刷题加班降火必备", difficulty: "⭐", time: "下午", forCons: ["peace", "unknown"] },
+            { name: "麦芽山楂薄荷茶", effect: "开胃消食，理气舒缓两不误", difficulty: "⭐", time: "上午", forCons: ["peace", "unknown"] }
+        ];
+
+        // 2. 针对痛点2：超级大扩容的美食库（精精准应对不同目标、口味与忌口禁忌）
+        const advancedRecipePool = [
+            // === 减脂 (lose) 矩阵 ===
+            { name: "南瓜燕麦粥", cal: 420, protein: 22, stars: "⭐⭐⭐⭐☆", goal: "lose", taste: "sweet", halal: true, veg: true, restrictions: [] },
+            { name: "紫薯酸奶大福杯", cal: 380, protein: 18, stars: "⭐⭐⭐⭐⭐", goal: "lose", taste: "sweet", halal: true, veg: true, restrictions: ["diabetes"] },
+            { name: "红枣银耳山药羹", cal: 390, protein: 15, stars: "⭐⭐⭐⭐☆", goal: "lose", taste: "sweet", halal: true, veg: true, restrictions: [] },
+            { name: "低卡蜜汁烤红薯块", cal: 310, protein: 12, stars: "⭐⭐⭐⭐☆", goal: "lose", taste: "sweet", halal: true, veg: true, restrictions: ["diabetes"] },
+            
+            { name: "泰式酸辣鲜虾沙拉", cal: 340, protein: 28, stars: "⭐⭐⭐⭐⭐", goal: "lose", taste: "sour", halal: true, veg: false, restrictions: [] },
+            { name: "柠檬香菜手撕鸡胸", cal: 360, protein: 34, stars: "⭐⭐⭐⭐☆", goal: "lose", taste: "sour", halal: true, veg: false, restrictions: [] },
+            { name: "番茄浓汤纯豆腐煲", cal: 290, protein: 20, stars: "⭐⭐⭐⭐⭐", goal: "lose", taste: "sour", halal: true, veg: true, restrictions: [] },
+            
+            { name: "爽口麻辣手撕鸡丝", cal: 390, protein: 32, stars: "⭐⭐⭐⭐⭐", goal: "lose", taste: "spicy", halal: true, veg: false, restrictions: [] },
+            { name: "风味剁椒蒸滑豆腐", cal: 280, protein: 22, stars: "⭐⭐⭐⭐☆", goal: "lose", taste: "spicy", halal: true, veg: true, restrictions: [] },
+            { name: "香辣魔芋丝拌牛肉", cal: 370, protein: 30, stars: "⭐⭐⭐⭐⭐", goal: "lose", taste: "spicy", halal: true, veg: false, restrictions: ["uric_acid"] },
+            
+            { name: "清炒蒜蓉水煮西兰花", cal: 180, protein: 12, stars: "⭐⭐⭐⭐☆", goal: "lose", taste: "light", halal: true, veg: true, restrictions: [] },
+            { name: "白灼双菇文蛤蒸蛋", cal: 260, protein: 24, stars: "⭐⭐⭐⭐⭐", goal: "lose", taste: "light", halal: true, veg: false, restrictions: ["uric_acid"] },
+
+            // === 增肌 (gain) 矩阵 ===
+            { name: "黑椒植物油炒牛柳饭", cal: 680, protein: 45, stars: "⭐⭐⭐⭐⭐", goal: "gain", taste: "spicy", halal: true, veg: false, restrictions: ["uric_acid"] },
+            { name: "重庆辣子鸡丁藜麦碗", cal: 720, protein: 42, stars: "⭐⭐⭐⭐☆", goal: "gain", taste: "spicy", halal: true, veg: false, restrictions: [] },
+            { name: "韩式辣酱肥牛能量桶", cal: 790, protein: 48, stars: "⭐⭐⭐⭐⭐", goal: "gain", taste: "spicy", halal: true, veg: false, restrictions: [] },
+            { name: "川香麻辣火鸡肉碎饭", cal: 710, protein: 44, stars: "⭐⭐⭐⭐☆", goal: "gain", taste: "spicy", halal: true, veg: false, restrictions: [] },
+            
+            { name: "照烧深海三文鱼便当", cal: 740, protein: 46, stars: "⭐⭐⭐⭐⭐", goal: "gain", taste: "sweet", halal: true, veg: false, restrictions: [] },
+            { name: "蜂蜜芥末鸡腿肉红薯饭", cal: 690, protein: 41, stars: "⭐⭐⭐⭐☆", goal: "gain", taste: "sweet", halal: true, veg: false, restrictions: [] },
+            { name: "广式菠萝生炒精瘦猪肉", cal: 730, protein: 39, stars: "⭐⭐⭐⭐☆", goal: "gain", taste: "sweet", halal: false, veg: false, restrictions: [] }, // 猪肉
+            
+            { name: "葱油香煎原切大牛排", cal: 810, protein: 52, stars: "⭐⭐⭐⭐⭐", goal: "gain", taste: "salty", halal: true, veg: false, restrictions: ["uric_acid"] },
+            { name: "酱香爆炒巴沙鱼糙米饭", cal: 660, protein: 44, stars: "⭐⭐⭐⭐☆", goal: "gain", taste: "salty", halal: true, veg: false, restrictions: [] },
+
+            // === 健康管理 (maintain) 矩阵 ===
+            { name: "新马泰冬阴功海鲜汤", cal: 490, protein: 36, stars: "⭐⭐⭐⭐⭐", goal: "maintain", taste: "sour", halal: true, veg: false, restrictions: [] },
+            { name: "老坛酸菜滑鸡片大碗饭", cal: 580, protein: 34, stars: "⭐⭐⭐⭐☆", goal: "maintain", taste: "sour", halal: true, veg: false, restrictions: [] },
+            { name: "柠檬香煎海鲈鱼套餐", cal: 520, protein: 40, stars: "⭐⭐⭐⭐⭐", goal: "maintain", taste: "sour", halal: true, veg: false, restrictions: [] },
+            
+            { name: "养生姬松茸大金针菇汤", cal: 420, protein: 22, stars: "⭐⭐⭐⭐☆", goal: "maintain", taste: "light", halal: true, veg: true, restrictions: ["uric_acid"] },
+            { name: "金银蒜蓉粉丝蒸大虾", cal: 460, protein: 38, stars: "⭐⭐⭐⭐⭐", goal: "maintain", taste: "light", halal: true, veg: false, restrictions: [] },
+            { name: "山药木耳炒精瘦肉片", cal: 510, protein: 35, stars: "⭐⭐⭐⭐☆", goal: "maintain", taste: "light", halal: false, veg: false, restrictions: [] }, // 猪肉
+            
+            { name: "少油低盐版宫保鸡丁", cal: 560, protein: 37, stars: "⭐⭐⭐⭐⭐", goal: "maintain", taste: "salty", halal: true, veg: false, restrictions: [] },
+            { name: "浓汤野菌笃大豆腐块", cal: 380, protein: 26, stars: "⭐⭐⭐⭐☆", goal: "maintain", taste: "salty", halal: true, veg: true, restrictions: [] }
+        ];
+
+        // 3. 页面就绪入口
+        window.addEventListener('DOMContentLoaded', () => {
+            const localData = localStorage.getItem('globalHealthData');
+            if (localData) {
+                globalHealthData = JSON.parse(localData);
+                document.getElementById('coach-error-block').style.display = 'none';
+                document.getElementById('coach-main-card').style.display = 'block';
+                
+                // 执行动力渲染
+                renderNutritionAnalysis();
+                renderCoachTips();
+                matchWellnessDrinks();
+                calculateAndRenderAdvancedRecipes();
+            } else {
+                document.getElementById('coach-error-block').style.display = 'block';
+            }
+        });
+
+        // 4. 模块1：动态计算百分比并渲染
+        function renderNutritionAnalysis() {
+            const target = globalHealthData.targetCalories;
+            const eatenCal = Math.round(target * 0.88);
+            
+            document.getElementById('cal-text').innerText = `${eatenCal} / ${target} kcal`;
+            const pct = Math.min((eatenCal / target) * 100, 100);
+            document.getElementById('cal-progress').style.width = `${pct}%`;
+
+            const targetProtein = Math.round((target * 0.3) / 4);
+            const targetCarb = Math.round((target * 0.5) / 4);
+            const targetFat = Math.round((target * 0.2) / 9);
+
+            document.getElementById('p-text').innerText = `${Math.round(targetProtein * 0.85)} / ${targetProtein}g`;
+            document.getElementById('c-text').innerText = `${Math.round(targetCarb * 0.90)} / ${targetCarb}g`;
+            document.getElementById('f-text').innerText = `${Math.round(targetFat * 0.83)} / ${targetFat}g`;
+        }
+
+        // 5. 模块2：AI 教练备忘录
+        function renderCoachTips() {
+            const zone = document.getElementById('coach-tips-zone');
+            zone.innerHTML = "";
+            
+            let tips = [];
+            tips.push(`⚠️ <b>今日蛋白质尚有缺口：</b>为了保障代谢不掉秤，建议在今晚加餐中增补 1 份无糖酸奶或加两个鸡蛋白。`);
+            
+            if(globalHealthData.goal === 'lose') {
+                tips.push(`📉 <b>强效燃脂阶段：</b>当前油脂摄入已逼近今日红线，今晚请克制，坚决避免点外卖或吃重油宵夜哦。`);
+            }
+            
+            if(globalHealthData.activityLevel >= 1.55) {
+                tips.push(`⚡ <b>高动能恢复提醒：</b>由于您运动频率高，请切记在运动完半小时内摄入足量碳水与蛋白，让肌肉加速修复！`);
+            } else {
+                tips.push(`🏃‍♂️ <b>久坐唤醒小助手：</b>今天身体消耗较低，建议配合中式养生，晚饭后起身贴墙站立 15 分钟促进消化。`);
+            }
+
+            tips.forEach(t => {
+                zone.innerHTML += `<div class="coach-bubble">${t}</div>`;
+            });
+        }
+
+        // 6. 模块3：结合体质、目标精准适配养生饮品
+        function matchWellnessDrinks() {
+            const zone = document.getElementById('drink-zone');
+            zone.innerHTML = "";
+
+            let matches = drinkDatabase.filter(d => d.forCons.includes(selectedConstitution));
+            if(matches.length === 0) matches = drinkDatabase.filter(d => d.forCons.includes('unknown'));
+
+            // 每次提取2个展示
+            matches.slice(0, 2).forEach(d => {
+                zone.innerHTML += `
+                    <div class="product-card">
+                        <div>
+                            <div class="product-name">🍵 ${d.name}</div>
+                            <div class="product-meta">🎯 功效：${d.effect}<br>⏳ 时间：${d.time}<br>🍳 难度：${d.difficulty}</div>
+                        </div>
+                        <button class="btn-mini" onclick="alert('🎉已成功将【${d.name}】编入明日专属调理序列！')">➕ 加入明日食谱</button>
+                    </div>
+                `;
+            });
+        }
+
+        // 7. 模块4核心：基于“50%目标+30%忌口+20%口味”三层权重矩阵精算
+        function calculateAndRenderAdvancedRecipes() {
+            const zone = document.getElementById('recipe-zone');
+            zone.innerHTML = "";
+
+            const userGoal = globalHealthData.goal; 
+            const userPrefs = globalHealthData.preferences; 
+
+            let scoredList = advancedRecipePool.map(recipe => {
+                let score = 0;
+
+                // 第一层：满足健康目标 (50%)
+                if (recipe.goal === userGoal) {
+                    score += 50;
+                }
+
+                // 第二层：硬核安全底线过滤 (30%) - 一票否决制
+                let isSafe = true;
+                if (userPrefs.includes('halal') && !recipe.halal) isSafe = false;
+                if (userPrefs.includes('vegetarian') && !recipe.veg) isSafe = false;
+                
+                recipe.restrictions.forEach(res => {
+                    if (userPrefs.includes(res)) isSafe = false;
+                });
+
+                if (!isSafe) {
+                    score -= 1000; // 彻底废弃
+                } else {
+                    score += 30; // 安全合规
+                }
+
+                // 第三层：满足口味喜好 (20%)
+                if (selectedTastes.includes(recipe.taste)) {
+                    score += 20;
+                } else if (selectedTastes.includes('none')) {
+                    score += 10; 
+                }
+
+                return { ...recipe, finalScore: score };
+            });
+
+            // 过滤不安全项并排序
+            let finalSelection = scoredList.filter(r => r.finalScore > 0);
+            finalSelection.sort((a, b) => b.finalScore - a.finalScore);
+
+            // 截取前 4 个最高分匹配项展示
+            let displayList = finalSelection.slice(0, 4);
+
+            const goalTextMap = { lose: "🔥 强效减脂", gain: "💪 硬核增肌", maintain: "⚖️ 均衡养生" };
+            const tasteTextMap = { sweet: "偏甜", salty: "偏咸", sour: "偏酸", spicy: "偏辣", light: "清淡", none: "不限" };
+            let tasteSummary = selectedTastes.map(t => tasteTextMap[t] || t).join(' / ');
+            
+            document.getElementById('algo-tip').innerHTML = `💡 AI高定精算矩阵：已锁定 <b>${goalTextMap[userGoal]}</b> 目标 + <b>【${tasteSummary}】</b>口味。`;
+
+            if(displayList.length === 0) {
+                zone.innerHTML = `<div style="grid-column: 1/-1; text-align:center; color:var(--text-light); font-size:13px; padding:20px;">🤖 当前限定过于硬核，AI正在全力为您研发新菜中...</div>`;
+                return;
+            }
+
+            displayList.forEach(r => {
+                zone.innerHTML += `
+                    <div class="product-card">
+                        <div>
+                            <div class="product-name">🍱 ${r.name}</div>
+                            <div class="product-meta">🔥 能量：${r.cal} kcal<br>🍗 蛋白：${r.protein}g<br>⭐ 推荐：${r.stars}</div>
+                        </div>
+                        <button class="btn-mini" onclick="alert('🎉已将【${r.name}】自动编入明天的营养计划！')">➕ 加入明日食谱</button>
+                    </div>
+                `;
+            });
+        }
+
+        // 8. 交互辅助：口味选择控制
+        function handleTasteChange(element) {
+            if (element.value === 'none' && element.checked) {
+                document.querySelectorAll('.taste-cb').forEach(cb => {
+                    if(cb.value !== 'none') cb.checked = false;
+                });
+            } else if (element.checked) {
+                document.querySelectorAll('.taste-cb').forEach(cb => {
+                    if(cb.value === 'none') cb.checked = false;
+                });
+            }
+
+            selectedTastes = [];
+            document.querySelectorAll('.taste-cb:checked').forEach(cb => {
+                selectedTastes.push(cb.value);
+            });
+            if(selectedTastes.length === 0) selectedTastes = ['light']; 
+
+            calculateAndRenderAdvancedRecipes();
+        }
+
+        // 9. 交互辅助：体质改变触发
+        function handlePreferenceChange() {
+            const activeRadio = document.querySelector('input[name="constitution"]:checked');
+            selectedConstitution = activeRadio ? activeRadio.value : 'unknown';
+            matchWellnessDrinks();
+        }
+
+        // 10. 交互辅助：随机换一批（加入乱序打乱机制，确保每次点击都随机刷新）
+        function shuffleRecipes() {
+            const loader = document.getElementById('coach-loading');
+            loader.style.display = 'flex';
+            
+            setTimeout(() => {
+                // 每次点击时通过核心随机算子重组池顺序，从而让高分段的同档菜品随机出阵
+                advancedRecipePool.sort(() => Math.random() - 0.5);
+                drinkDatabase.sort(() => Math.random() - 0.5);
+                
+                calculateAndRenderAdvancedRecipes();
+                matchWellnessDrinks();
+                loader.style.display = 'none';
+            }, 600);
+        }
+        
+    </script>
+</body>
+</html>

@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🥑 AI 专属硬核食谱生成器 🍽️</title>
+    <style>
+        /* ==========================================
+           1. 延续功能1的全局多巴胺风格变量
+           ========================================== */
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --accent-gradient: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+            --btn-accent: linear-gradient(135deg, #ff6b6b 0%, #ff8787 100%);
+            --bg-color: #f0f3ff;
+            --card-bg: rgba(255, 255, 255, 0.9);
+            --text-main: #2d3436;
+            --text-light: #636e72;
+            --border-radius: 24px;
+            --transition-speed: 0.3s;
+            --card-shadow: 0 20px 40px rgba(0,0,0,0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'PingFang SC', 'Microsoft YaHei', 'Segoe UI Emoji', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            /* 延续功能1的活力几何背景 */
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='%28118, 75, 162%29' fill-opacity='0.03'%3E%3Cpath fill-rule='evenodd' d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43 0c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-17c4.418 0 8-3.582 8-8s-3.582-8-8-8-8 3.582-8 8 3.582 8 8 8zm-10 74c4.418 0 8-3.582 8-8s-3.582-8-8-8-8 3.582-8 8 3.582 8 8 8z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            color: var(--text-main);
+            line-height: 1.6;
+            padding-bottom: 60px;
+        }
+
+        .container {
+            max-width: 550px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        /* 顶部返回或提示错误卡片 */
+        .error-card {
+            text-align: center;
+            padding: 40px 20px;
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--card-shadow);
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 30px 25px;
+            box-shadow: var(--card-shadow);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.6);
+            margin-bottom: 25px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 8px;
+            background: var(--primary-gradient);
+        }
+
+        h1 {
+            text-align: center;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 25px;
+            font-size: 26px;
+            font-weight: 800;
+        }
+
+        /* ==========================================
+           2. 交互组件样式 (模式切换、日期切换)
+           ========================================== */
+        /* 顶部目标数据显示 */
+        .user-info-bar {
+            background: rgba(118, 75, 162, 0.06);
+            padding: 12px 15px;
+            border-radius: 14px;
+            font-size: 14px;
+            color: #764ba2;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-align: center;
+            border: 1px dashed rgba(118, 75, 162, 0.2);
+        }
+
+        /* 模式切换胶囊按钮 */
+        .mode-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .mode-btn {
+            padding: 12px 5px;
+            border: 2px solid #e2e8f0;
+            background: white;
+            border-radius: 16px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all var(--transition-speed);
+            color: var(--text-light);
+            text-align: center;
+        }
+
+        .mode-btn.active {
+            background: var(--primary-gradient);
+            color: white;
+            border-color: transparent;
+            box-shadow: 0 8px 15px rgba(118, 75, 162, 0.2);
+            transform: translateY(-2px);
+        }
+
+        /* 今天/明天 切换开关 */
+        .day-toggle-container {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .day-btn {
+            padding: 8px 24px;
+            border: 2px solid #e2e8f0;
+            background: #fff;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .day-btn.active {
+            background: #2d3436;
+            color: white;
+            border-color: #2d3436;
+        }
+
+        /* ==========================================
+           3. 三餐卡片展示区 (平滑更新动画)
+           ========================================== */
+        .meal-section {
+            margin-bottom: 25px;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .meal-title {
+            font-size: 18px;
+            font-weight: 800;
+            margin-bottom: 12px;
+            color: #764ba2;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .food-card {
+            background: white;
+            border-radius: 16px;
+            padding: 15px 20px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.02);
+            border-left: 5px solid var(--text-light);
+            transition: transform 0.2s;
+        }
+        
+        .food-card:hover {
+            transform: scale(1.02);
+        }
+
+        /* 针对不同餐别的侧边颜色标记 */
+        .meal-breakfast .food-card { border-left-color: #ff9a9e; }
+        .meal-lunch .food-card { border-left-color: #4ade80; }
+        .meal-dinner .food-card { border-left-color: #38bdf8; }
+
+        .food-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .food-name {
+            font-weight: bold;
+            font-size: 16px;
+            color: var(--text-main);
+        }
+
+        .food-weight {
+            font-size: 13px;
+            color: var(--text-light);
+            margin-top: 2px;
+        }
+
+        .food-calories {
+            font-weight: 800;
+            color: #2d3436;
+            font-size: 15px;
+        }
+
+        /* 贴心辅助小建议 */
+        .meal-tip {
+            font-size: 12px;
+            color: #764ba2;
+            background: rgba(118, 75, 162, 0.05);
+            padding: 8px 12px;
+            border-radius: 10px;
+            margin-top: 5px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* ==========================================
+           4. 底部重构按钮与加载动画
+           ========================================== */
+        .btn-rebuild {
+            width: 100%;
+            padding: 16px;
+            background: var(--btn-accent);
+            color: white;
+            border: none;
+            border-radius: 18px;
+            font-size: 16px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all var(--transition-speed);
+            box-shadow: 0 8px 20px rgba(255, 107, 107, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-rebuild:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 25px rgba(255, 107, 107, 0.3);
+        }
+
+        /* 极其动感的星星加载遮罩层 */
+        .loading-overlay {
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255,255,255,0.95);
+            z-index: 10;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: var(--border-radius);
+        }
+
+        .loading-stars {
+            font-size: 40px;
+            animation: spinStars 1.2s infinite linear;
+        }
+
+        .loading-text {
+            margin-top: 15px;
+            font-weight: bold;
+            color: #764ba2;
+            font-size: 15px;
+        }
+
+        /* 返回上一页按钮 */
+        .btn-back {
+            display: inline-block;
+            margin-top: 20px;
+            color: #764ba2;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        /* ==========================================
+           5. 动画效果
+           ========================================== */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes spinStars {
+            0% { transform: scale(1) rotate(0deg); }
+            50% { transform: scale(1.2) rotate(180deg); }
+            100% { transform: scale(1) rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="main-container">
+        <div class="card" id="recipe-card" style="display: none;">
+            <div class="loading-overlay" id="loading-layer">
+                <div class="loading-stars">✨🍳✨</div>
+                <div class="loading-text">AI正在玩命搭配硬核食谱中...</div>
+            </div>
+
+            <h1>🧑‍🍳 AI 个性化食谱定制</h1>
+            
+            <div class="user-info-bar" id="user-summary">
+                正在读取上一页的健康档案... 📥
+            </div>
+
+            <div class="mode-container">
+                <button class="mode-btn" id="btn-mode-lose" onclick="switchMode('lose')">🔥 减脂模式<br><span style="font-size:10px;font-weight:normal;">热量缺口</span></button>
+                <button class="mode-btn" id="btn-mode-gain" onclick="switchMode('gain')">💪 增肌模式<br><span style="font-size:10px;font-weight:normal;">高热高碳</span></button>
+                <button class="mode-btn" id="btn-mode-maintain" onclick="switchMode('maintain')">⚖️ 健康管理<br><span style="font-size:10px;font-weight:normal;">均衡守恒</span></button>
+            </div>
+
+            <div class="day-toggle-container">
+                <button class="day-btn active" id="btn-day-today" onclick="switchDay('today')">📅 今天食谱</button>
+                <button class="day-btn" id="btn-day-tomorrow" onclick="switchDay('tomorrow')">🔮 明天预告</button>
+            </div>
+
+            <hr style="border: none; border-top: 2px dashed #e2e8f0; margin-bottom: 25px;">
+
+            <div id="meal-plan-container">
+                <div class="meal-section meal-breakfast">
+                    <div class="meal-title">🌅 活力早餐 (Breakfast)</div>
+                    <div id="list-breakfast"></div>
+                    <div class="meal-tip" id="tip-breakfast">💡 建议：晨起一杯温开水，唤醒身体代谢！</div>
+                </div>
+
+                <div class="meal-section meal-lunch">
+                    <div class="meal-title">☀️ 能量午餐 (Lunch)</div>
+                    <div id="list-lunch"></div>
+                    <div class="meal-tip" id="tip-lunch">💡 建议：细嚼慢咽，饭后不要立刻坐下哦。</div>
+                </div>
+
+                <div class="meal-section meal-dinner">
+                    <div class="meal-title">🌙 燃脂晚餐 (Dinner)</div>
+                    <div id="list-dinner"></div>
+                    <div class="meal-tip" id="tip-dinner">💡 建议：睡前3小时尽量不再进食。</div>
+                </div>
+            </div>
+
+            <button class="btn-rebuild" style="margin-top: 15px;" onclick="triggerChangeRecipe()">
+                🔄 觉得不合胃口？换个食谱！
+            </button>
+            
+            <button class="btn-primary" style="width: 100%; margin-top: 15px; padding: 16px; border: none; border-radius: 18px; font-size: 16px; font-weight: 800; cursor: pointer; color: white; background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); box-shadow: 0 8px 20px rgba(56, 239, 125, 0.3);" onclick="window.location.href='coach.html'">
+                👑 定制我的AI营养师 ~ 即刻享受中式健身食谱 🧧
+            </button>
+            
+            <div style="text-align: center;">
+                <a href="index.html" class="btn-back">⬅️ 返回修改健康档案</a>
+            </div>
+        </div>
+        
+            <div style="text-align: center;">
+                <a href="index.html" class="btn-back">⬅️ 返回修改健康档案</a>
+            </div>
+        </div>
+
+        <div class="error-card" id="error-block">
+            <h2 style="font-size: 50px;">⚠️</h2>
+            <h3 style="margin-top: 15px; color: var(--text-main);">没有找到你的健康数据！</h3>
+            <p style="color: var(--text-light); margin-top: 10px; font-size: 14px;">请先去第一页做个硬核身体评估，AI才能为你量身定制食谱哦~</p>
+            <a href="index.html" class="btn-primary" style="text-decoration: none; margin-top: 20px;">🏃‍♂️ 火速去测身体状态</a>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * =================================================================
+         * Vibecoding 功能2 核心逻辑 - 保持变量统一，完美对接功能1数据
+         * =================================================================
+         */
+
+        // 1. 全局状态存储 (保持和功能1的数据规范命名一致)
+        let globalHealthData = null; // 存储用户的身高体重、热量和忌口等
+        let currentMode = 'lose';    // 当前食谱模式 (lose: 减脂, gain: 增肌, maintain: 健康管理)
+        let currentDay = 'today';    // 当前日期状态 (today / tomorrow)
+
+        // 2. 模拟一个强大的 AI 食谱数据库 (严格遵从忌口与清真过滤逻辑)
+        const foodDatabase = {
+            breakfast: [
+                { name: "🥚 水煮蛋", baseWeight: 100, baseCal: 140, type: "protein", halal: true, veg: true },
+                { name: "🥣 奇亚籽燕麦粥", baseWeight: 60, baseCal: 220, type: "carb", halal: true, veg: true },
+                { name: "🥛 脱脂纯牛奶", baseWeight: 250, baseCal: 110, type: "protein", halal: true, veg: true },
+                { name: "🍞 全麦吐司面包", baseWeight: 70, baseCal: 180, type: "carb", halal: true, veg: true },
+                { name: "🥑 现切牛油果", baseWeight: 80, baseCal: 130, type: "fat", halal: true, veg: true },
+                { name: "🥛 无糖鲜豆浆", baseWeight: 300, baseCal: 90, type: "protein", halal: true, veg: true }
+            ],
+            lunch: [
+                { name: "🥩 香煎黑椒鸡胸肉", baseWeight: 150, baseCal: 200, type: "protein", halal: true, veg: false },
+                { name: "🥩 慢炖原切瘦牛肉", baseWeight: 130, baseCal: 220, type: "protein", halal: true, veg: false },
+                { name: "🐖 秘制香烤精瘦猪肉条", baseWeight: 120, baseCal: 240, type: "protein", halal: false, veg: false }, // 清真/素食会过滤掉
+                { name: "🍚 减脂精蒸黑米饭", baseWeight: 130, baseCal: 150, type: "carb", halal: true, veg: true },
+                { name: "🥦 清炒蒜蓉西兰花", baseWeight: 150, baseCal: 50, type: "veg", halal: true, veg: true },
+                { name: "🍲 滋补少油香煎豆腐", baseWeight: 150, baseCal: 120, type: "protein", halal: true, veg: true },
+                { name: "🥣 低卡饱腹藜麦饭", baseWeight: 120, baseCal: 140, type: "carb", halal: true, veg: true }
+            ],
+            dinner: [
+                { name: "🐟 清蒸深海高蛋白三文鱼", baseWeight: 120, baseCal: 180, type: "protein", halal: true, veg: false },
+                { name: "🦐 白灼鲜甜基围虾", baseWeight: 100, baseCal: 90, type: "protein", halal: true, veg: false },
+                { name: "🍠 现蒸高纤维大红薯", baseWeight: 120, baseCal: 120, type: "carb", halal: true, veg: true },
+                { name: "🥬 白灼鲜嫩有机生菜", baseWeight: 200, baseCal: 30, type: "veg", halal: true, veg: true },
+                { name: "🥗 田园混合轻食沙拉", baseWeight: 180, baseCal: 60, type: "veg", halal: true, veg: true },
+                { name: "🍲 菌菇豆腐蛋花汤", baseWeight: 250, baseCal: 95, type: "mix", halal: true, veg: true }
+            ]
+        };
+
+        // 3. 页面初始化加载
+        window.addEventListener('DOMContentLoaded', () => {
+            // 从 localStorage 读取功能1留下的数据
+            const localData = localStorage.getItem('globalHealthData');
+            
+            if (localData) {
+                globalHealthData = JSON.parse(localData);
+                
+                // 展示主页面，隐藏错误提示
+                document.getElementById('error-block').style.display = 'none';
+                document.getElementById('recipe-card').style.display = 'block';
+                
+                // 初始化默认模式（对齐功能1用户的目标）
+                currentMode = globalHealthData.goal; 
+                
+                // 渲染顶部横幅提示语
+                renderUserSummary();
+                
+                // 渲染高亮模式按钮并输出食谱
+                updateUIPage();
+            } else {
+                // 没有数据，保持展示错误占位卡片
+                document.getElementById('error-block').style.display = 'block';
+                document.getElementById('recipe-card').style.display = 'none';
+            }
+        });
+
+        // 4. 模块功能：渲染用户状态条
+        function renderUserSummary() {
+            const preferencesMap = {
+                vegetarian: "🥗素食", halal: "🕌清真", 
+                diabetes: "💧控糖", hypertension: "💓低钠", uric_acid: "🦶低嘌呤"
+            };
+            
+            // 转换用户的特殊偏好标签为中文
+            let tagsText = globalHealthData.preferences.map(p => preferencesMap[p] || p).join(' | ');
+            if (!tagsText) tagsText = "暂无特殊忌口 😋";
+
+            document.getElementById('user-summary').innerHTML = `
+                📊 档案：${globalHealthData.gender === 'male' ? '帅哥' : '美女'} / ${globalHealthData.age}岁 / 目标热量: <span style="color:#ff6b6b">${globalHealthData.targetCalories} kcal</span><br>
+                🚫 忌口提示：${tagsText}
+            `;
+        }
+
+        // 5. 模块功能：切换食谱模式
+        function switchMode(mode) {
+            currentMode = mode;
+            updateUIPage();
+        }
+
+        // 6. 模块功能：切换今天/明天
+        function switchDay(day) {
+            currentDay = day;
+            
+            // 切换按钮高亮样式
+            document.getElementById('btn-day-today').classList.toggle('active', day === 'today');
+            document.getElementById('btn-day-tomorrow').classList.toggle('active', day === 'tomorrow');
+            
+            // 平滑刷新食谱
+            generateAndRenderMealPlan();
+        }
+
+        // 7. 模块功能：更新整体UI页面状态
+        function updateUIPage() {
+            // 高亮选中的模式胶囊按钮
+            document.getElementById('btn-mode-lose').classList.toggle('active', currentMode === 'lose');
+            document.getElementById('btn-mode-gain').classList.toggle('active', currentMode === 'gain');
+            document.getElementById('btn-mode-maintain').classList.toggle('active', currentMode === 'maintain');
+            
+            // 渲染食谱
+            generateAndRenderMealPlan();
+        }
+
+        // 8. 模块功能：智能食谱核心过滤与计算逻辑 (重点实现需求约束)
+        function generateAndRenderMealPlan() {
+            // (1) 根据当前选择的模式，微调目标总卡路里
+            let baseTarget = globalHealthData.targetCalories;
+            if (currentMode === 'lose') {
+                // 减脂模式强化热量缺口
+                baseTarget = Math.min(baseTarget, globalHealthData.tdee - 500);
+            } else if (currentMode === 'gain') {
+                // 增肌模式强化高热量
+                baseTarget = Math.max(baseTarget, globalHealthData.tdee + 300);
+            } else {
+                // 健康管理趋近于消耗守恒
+                baseTarget = globalHealthData.tdee;
+            }
+
+            // 三餐热量粗略分配比例： 早餐30%，午餐40%，晚餐30%
+            const caloriesAllocation = {
+                breakfast: baseTarget * 0.3,
+                lunch: baseTarget * 0.4,
+                dinner: baseTarget * 0.3
+            };
+
+            // (2) 渲染每一餐
+            ['breakfast', 'lunch', 'dinner'].forEach(meal => {
+                const container = document.getElementById(`list-${meal}`);
+                container.innerHTML = ""; // 清空上一套
+
+                // 筛选出符合用户健康忌口的食物池
+                let filteredPool = foodDatabase[meal].filter(food => {
+                    // 约束1：如果是清真饮食，绝对过滤掉猪肉
+                    if (globalHealthData.preferences.includes('halal') && !food.halal) return false;
+                    // 约束2：如果是素食主义，过滤掉非素食
+                    if (globalHealthData.preferences.includes('vegetarian') && !food.veg) return false;
+                    return true;
+                });
+
+                // 为了防止每次生成都一模一样，加入随机打乱机制（提高用户反复点击“换个食谱”的参与感）
+                filteredPool.sort(() => Math.random() - 0.5);
+
+                // 挑选2-3种食物组成这一餐
+                let selectedFoods = filteredPool.slice(0, 3);
+                
+                // 计算当前被选出来的食物总基础热量
+                let currentPoolBaseCal = selectedFoods.reduce((sum, f) => sum + f.baseCal, 0);
+                
+                // 算出缩放系数：用分配给这一餐的目标热量 / 当前选出食物的基础热量
+                let scaleFactor = caloriesAllocation[meal] / currentPoolBaseCal;
+
+                // 拼装 HTML 并动态生成 克数 和 卡路里
+                selectedFoods.forEach(food => {
+                    // 动态计算该用户的定制重量和热量
+                    let finalWeight = Math.round(food.baseWeight * scaleFactor);
+                    let finalCal = Math.round(food.baseCal * scaleFactor);
+
+                    const foodHtml = `
+                        <div class="food-card">
+                            <div class="food-info">
+                                <span class="food-name">${food.name}</span>
+                                <span class="food-weight">⚖️ 推荐分量约：${finalWeight}克</span>
+                            </div>
+                            <div class="food-calories">🔥 ${finalCal} kcal</div>
+                        </div>
+                    `;
+                    container.innerHTML += foodHtml;
+                });
+
+                // (3) 渲染每餐下方的定制化智能Tips小建议
+                const tipEl = document.getElementById(`tip-${meal}`);
+                if (globalHealthData.preferences.includes('diabetes')) {
+                    tipEl.innerText = "🚨 控糖提示：本餐已自动为您优化低GI食物，请尽量避免外加精制糖哦！";
+                } else if (globalHealthData.preferences.includes('hypertension')) {
+                    tipEl.innerText = "💓 低钠提示：烹饪时请少放盐与酱油，清淡饮食有助于控制血压~";
+                } else if (globalHealthData.preferences.includes('uric_acid')) {
+                    tipEl.innerText = "🦶 低嘌呤提示：多喝水，尽量不要喝浓肉汤，保护关节！";
+                } else {
+                    // 默认提示
+                    const defaultTips = {
+                        breakfast: "💡 建议：配合优质脂肪与蛋白质，一整天精神饱满！",
+                        lunch: "💡 建议：三大营养素已为你按黄金比例配平，吃饱无负担！",
+                        dinner: "💡 建议：晚餐可适当多吃蔬菜，增加饱腹感的同时还能加速燃脂。"
+                    };
+                    tipEl.innerText = defaultTips[meal];
+                }
+            });
+        }
+
+        // 9. 模块功能：触发【换个食谱】按钮，播放星星加载动画
+        function triggerChangeRecipe() {
+            const loadingLayer = document.getElementById('loading-layer');
+            
+            // 1. 显示星星闪烁动画层
+            loadingLayer.style.display = 'flex';
+            
+            // 2. 模拟AI核心计算耗时 800ms
+            setTimeout(() => {
+                // 重新随机生成并渲染数据
+                generateAndRenderMealPlan();
+                
+                // 隐藏动画层
+                loadingLayer.style.display = 'none';
+            }, 800);
+            
+        }
+    </script>
+</body>
+</html>

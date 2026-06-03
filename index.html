@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⚡ AI 身体状态超燃评估 ⚡</title>
+    <style>
+        /* ==========================================
+           1. 全局多巴胺风格变量 (年轻、活力、炫酷)
+           ========================================== */
+        :root {
+            /* 活力渐变主色调 */
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            /* 橙色点缀 (CTA按钮) */
+            --accent-gradient: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 99%, #fad0c4 100%);
+            --accent-color: #ff6b6b;
+            
+            --bg-color: #f0f3ff; /* 淡紫灰背景 */
+            --card-bg: rgba(255, 255, 255, 0.9); /* 半透明卡片，准备做磨砂效果 */
+            --text-main: #2d3436;
+            --text-light: #636e72;
+            --border-radius: 24px; /* 更圆润的圆角 */
+            --transition-speed: 0.3s;
+            /* 炫酷的投影 */
+            --card-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            --hover-shadow: 0 15px 30px rgba(118, 75, 162, 0.3);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'PingFang SC', 'Microsoft YaHei', 'Segoe UI Emoji', sans-serif; /* 加入Emoji字体 */
+        }
+
+        body {
+            background-color: var(--bg-color);
+            /* 添加一个淡淡的几何背景图案，增加年轻感 */
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='%28118, 75, 162%29' fill-opacity='0.03'%3E%3Cpath fill-rule='evenodd' d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43 0c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-17c4.418 0 8-3.582 8-8s-3.582-8-8-8-8 3.582-8 8 3.582 8 8 8zm-10 74c4.418 0 8-3.582 8-8s-3.582-8-8-8-8 3.582-8 8 3.582 8 8 8zM14 29.854a1 1 0 0 1 1.414 0l5.728 5.728a1 1 0 1 1-1.414 1.414l-5.728-5.728a1 1 0 0 1 0-1.414zm60 40a1 1 0 0 1 1.414 0l5.728 5.728a1 1 0 1 1-1.414 1.414l-5.728-5.728a1 1 0 0 1 0-1.414zm0-61.428a1 1 0 0 0-1.414 0l-5.728 5.728a1 1 0 1 0 1.414 1.414l5.728-5.728a1 1 0 0 0 0-1.414zm-60 60a1 1 0 0 0-1.414 0l-5.728 5.728a1 1 0 1 0 1.414 1.414l5.728-5.728a1 1 0 0 0 0-1.414z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            color: var(--text-main);
+            line-height: 1.6;
+            padding-bottom: 140px; /* 给更醒目的底部 banner 留白 */
+        }
+
+        .container {
+            max-width: 550px;
+            margin: 60px auto;
+            padding: 0 20px;
+        }
+
+        /* ==========================================
+           2. UI 组件样式 (炫酷卡片、输入框、按钮)
+           ========================================== */
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 40px 30px;
+            box-shadow: var(--card-shadow);
+            backdrop-filter: blur(10px); /* 磨砂玻璃效果 */
+            border: 1px solid rgba(255,255,255,0.6);
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* 卡片顶部的装饰条 */
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 8px;
+            background: var(--primary-gradient);
+        }
+
+        h1 {
+            text-align: center;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text; /* 文字描边渐变 */
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 35px;
+            font-size: 28px;
+            font-weight: 800;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: bold;
+            color: var(--text-main);
+            font-size: 15px;
+            display: flex;
+            align-items: center;
+            gap: 5px; /* Emoji 和文字的距离 */
+        }
+
+        .form-group label span.required {
+            color: #ff4757; 
+            margin-left: 2px;
+        }
+
+        /* 输入框和下拉框升级 */
+        input[type="number"], select {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e2e8f0; /* 加粗边框 */
+            border-radius: 14px;
+            font-size: 16px;
+            outline: none;
+            transition: all var(--transition-speed);
+            background-color: rgba(255,255,255,0.8);
+            letter-spacing: 0.5px;
+        }
+
+        input[type="number"]:focus, select:focus {
+            border-color: #764ba2;
+            background-color: #fff;
+            /* 聚焦时炫酷的光晕 */
+            box-shadow: 0 0 15px rgba(118, 75, 162, 0.2);
+        }
+
+        /* 标签选择器 (多选) 样式 - 像贴纸一样 */
+        .tags-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .tag-checkbox {
+            display: none; 
+        }
+
+        .tag-label {
+            padding: 8px 18px;
+            background-color: #fff;
+            border: 2px solid #e2e8f0;
+            border-radius: 20px;
+            font-size: 14px;
+            cursor: pointer;
+            color: var(--text-light);
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .tag-checkbox:checked + .tag-label {
+            background: var(--primary-gradient);
+            color: white;
+            border-color: transparent;
+            box-shadow: 0 5px 10px rgba(118, 75, 162, 0.2);
+            transform: translateY(-2px); /* 选中时弹起 */
+        }
+
+        /* 主按钮升级：多巴胺配色 + 强力交互 */
+        .btn-primary {
+            width: 100%;
+            padding: 18px;
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            border-radius: 16px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all var(--transition-speed);
+            box-shadow: 0 8px 20px rgba(118, 75, 162, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 12px 25px rgba(118, 75, 162, 0.4);
+            transform: translateY(-3px);
+        }
+
+        .btn-primary:active {
+            transform: translateY(1px) scale(0.98); /* 点击时缩放动画 */
+            box-shadow: 0 5px 10px rgba(118, 75, 162, 0.3);
+        }
+
+        /* ==========================================
+           3. 结果展示与动画区域 (更炫酷)
+           ========================================= */
+        #result-section {
+            display: none;
+            text-align: center;
+            animation: slideInUp 0.8s blur(10px) forwards;
+        }
+
+        /* 分数圆圈：霓虹灯效果 */
+        .score-circle {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            background: #fff;
+            border: 8px solid;
+            border-image: var(--primary-gradient) 1; /* 虽然有点复杂，但CSS能做渐变边框 */
+            /* 简化的渐变边框方案 */
+            background: rgba(255,255,255,0.8);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 56px;
+            font-weight: 900;
+            margin: 0 auto 30px;
+            color: #764ba2;
+            box-shadow: 0 0 20px rgba(118, 75, 162, 0.2), inset 0 0 10px rgba(118, 75, 162, 0.1);
+        }
+        
+        /* 真正的渐变边框 Hack */
+        .score-circle::before {
+            content: '';
+            position: absolute;
+            inset: -8px;
+            border-radius: 50%;
+            padding: 8px;
+            background: var(--primary-gradient);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+        }
+
+        .data-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .data-item {
+            background: rgba(118, 75, 162, 0.05);
+            padding: 20px 10px;
+            border-radius: 16px;
+            border: 1px solid rgba(118, 75, 162, 0.1);
+            transition: all 0.3s;
+        }
+        
+        .data-item:hover {
+            background: rgba(118, 75, 162, 0.08);
+            transform: translateY(-3px);
+        }
+
+        .data-item .value {
+            font-size: 22px;
+            font-weight: 800;
+            color: #764ba2;
+        }
+
+        .data-item .label {
+            font-size: 13px;
+            color: var(--text-light);
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+        }
+
+        /* ==========================================
+           4. 底部动态 Banner (多巴胺 & 醒目 CTA)
+           ========================================== */
+        #bottom-banner {
+            position: fixed;
+            bottom: 20px; /* 悬浮在底部，不贴边 */
+            left: 50%;
+            transform: translateX(-50%) translateY(150%); /* 居中并隐藏 */
+            width: 90%;
+            max-width: 500px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+            transition: transform 0.6s cubic-bezier(0.68, -0.55, 0.27, 1.55); /* 弹性滑入 */
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            border-radius: 20px;
+            backdrop-filter: blur(5px);
+            border: 2px solid #fff;
+        }
+
+        #bottom-banner.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .banner-text {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            text-align: center;
+            color: var(--text-main);
+            line-height: 1.5;
+        }
+
+        /* CTA 按钮：极其醒目 */
+        .banner-cta {
+            background: var(--accent-gradient);
+            color: #fff;
+            padding: 12px 30px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: 800;
+            font-size: 16px;
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.3);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+            border: 2px solid #fff;
+        }
+
+        .banner-cta:hover {
+            box-shadow: 0 8px 20px rgba(255, 107, 107, 0.4);
+            transform: scale(1.05);
+        }
+
+        /* Banner 特效类 (视觉增强) */
+        .effect-glow {
+            box-shadow: 0 0 30px rgba(255, 165, 0, 0.5) !important; /* 金光闪闪 */
+            background: linear-gradient(135deg, #fff 0%, #fff3e0 100%) !important;
+        }
+
+        .effect-popup {
+            animation: heartBeat 1.5s infinite; /* 心跳拉满感 */
+        }
+
+        .effect-gradient {
+            background: linear-gradient(135deg, #fff 0%, #e0f7fa 100%) !important; /* 清爽渐变 */
+        }
+
+        .moving-arrow {
+            display: none;
+            animation: pointingDown 0.6s infinite alternate;
+        }
+        .effect-arrow .moving-arrow {
+            display: inline-block; 
+        }
+
+        /* 满分烟花画布 */
+        #fireworks-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+            display: none;
+        }
+
+        /* ==========================================
+           5. 动画 Keyframes (动感十足)
+           ========================================== */
+        @keyframes slideInUp {
+            from { opacity: 0; transform: translateY(50px); filter: blur(10px); }
+            to { opacity: 1; transform: translateY(0); filter: blur(0); }
+        }
+        @keyframes popScore {
+            0% { transform: scale(0); rotate: -180deg; opacity: 0; }
+            70% { transform: scale(1.2); rotate: 10deg; }
+            100% { transform: scale(1); rotate: 0deg; opacity: 1; }
+        }
+        @keyframes heartBeat {
+            0% { transform: translateX(-50%) scale(1); }
+            14% { transform: translateX(-50%) scale(1.05); }
+            28% { transform: translateX(-50%) scale(1); }
+            42% { transform: translateX(-50%) scale(1.05); }
+            70% { transform: translateX(-50%) scale(1); }
+        }
+        @keyframes pointingDown {
+            from { transform: translateY(-3px); }
+            to { transform: translateY(3px); }
+        }
+
+        /* 响应式适配 */
+        @media (max-width: 480px) {
+            .container { margin: 30px auto; padding: 0 15px; }
+            .card { padding: 30px 20px; }
+            h1 { font-size: 22px; }
+            .data-grid { grid-template-columns: 1fr; gap: 10px; }
+            .data-item { padding: 15px; display: flex; justify-content: space-between; align-items: center;}
+            .data-item .value { font-size: 18px; }
+            .data-item .label { margin-top: 0; }
+            #bottom-banner { width: 95%; padding: 15px; bottom: 10px;}
+            .banner-text { font-size: 14px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="card" id="form-section">
+            <h1>🚀 身体状态评估 🚀</h1>
+            <form id="assessment-form">
+                <div class="form-group">
+                    <label>📏 身高 (cm) <span class="required">*</span></label>
+                    <input type="number" id="input-height" required placeholder="175" min="100" max="250">
+                </div>
+                
+                <div class="form-group">
+                    <label>⚖️ 体重 (kg) <span class="required">*</span></label>
+                    <input type="number" id="input-weight" required placeholder="65" min="30" max="200">
+                </div>
+
+                <div class="form-group">
+                    <label>🎂 年龄 <span class="required">*</span></label>
+                    <input type="number" id="input-age" required placeholder="25" min="10" max="100">
+                </div>
+
+                <div class="form-group">
+                    <label>👫 性别 <span class="required">*</span></label>
+                    <select id="input-gender" required>
+                        <option value="" disabled selected>请选择 ✨</option>
+                        <option value="male">🙆‍♂️ 男</option>
+                        <option value="female">🙆‍♀️ 女</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>🎯 健身目标 <span class="required">*</span></label>
+                    <select id="input-goal" required>
+                        <option value="" disabled selected>请选择 ✨</option>
+                        <option value="lose">🔥 减脂 (创造热量缺口)</option>
+                        <option value="maintain">⚖️ 维持 (保持当前状态)</option>
+                        <option value="gain">💪 增肌 (创造热量盈余)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>🏃‍♂️ 运动频率 <span class="required">*</span></label>
+                    <select id="input-activity" required>
+                        <option value="" disabled selected>请选择 ✨</option>
+                        <option value="1.2">🦥 静坐不动 (极少运动)</option>
+                        <option value="1.375">🙂 轻度 (每周1-2次运动)</option>
+                        <option value="1.55">😎 中度 (每周3-5次运动)</option>
+                        <option value="1.725">⚡ 高强度 (每周6-7次运动)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>🤐 忌口与疾病史 (选填)</label>
+                    <div class="tags-container" id="input-tags">
+                        <label><input type="checkbox" class="tag-checkbox" value="vegetarian"><span class="tag-label">🥗 素食主义</span></label>
+                        <label><input type="checkbox" class="tag-checkbox" value="halal"><span class="tag-label">🕌 清真饮食</span></label>
+                        <label><input type="checkbox" class="tag-checkbox" value="diabetes"><span class="tag-label">💧 糖尿病</span></label>
+                        <label><input type="checkbox" class="tag-checkbox" value="hypertension"><span class="tag-label">💓 高血压</span></label>
+                        <label><input type="checkbox" class="tag-checkbox" value="uric_acid"><span class="tag-label">🦶 高尿酸</span></label>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-primary">
+                    生成我的健康档案与评分 📊
+                </button>
+            </form>
+        </div>
+
+        <div class="card" id="result-section">
+            <h2 style="margin-bottom: 25px; color: var(--text-main); font-weight: 800;">✨ 你的身体综合评分 ✨</h2>
+            <div class="score-circle" id="display-score">
+                0
+            </div>
+            
+            <div class="data-grid">
+                <div class="data-item">
+                    <div class="value" id="display-bmr">0</div>
+                    <div class="label">💤 基础代谢</div>
+                </div>
+                <div class="data-item">
+                    <div class="value" id="display-tdee">0</div>
+                    <div class="label">🔥 每日消耗</div>
+                </div>
+                <div class="data-item">
+                    <div class="value" id="display-target">0</div>
+                    <div class="label">🍽️ 推荐摄入</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="bottom-banner">
+        <div class="banner-text" id="banner-text">这里是提示文案</div>
+        <a href="recipe.html" class="banner-cta" onclick="alert('这是预留给功能2的入口，可以在此跳转到食谱页！')">
+            <span class="moving-arrow">👇</span> <span id="cta-text">查看专属食谱</span> 🧑‍🍳
+        </a>
+    </div>
+
+    <canvas id="fireworks-canvas"></canvas>
+
+    <script>
+        /**
+         * =================================================================
+         * Vibecoding 核心逻辑 JS - 保持不变，保障数据一致性
+         * =================================================================
+         */
+
+        const form = document.getElementById('assessment-form');
+        const formSection = document.getElementById('form-section');
+        const resultSection = document.getElementById('result-section');
+        const bottomBanner = document.getElementById('bottom-banner');
+        
+        form.addEventListener('submit', function(event) {
+            event.preventDefault(); 
+            
+            // 简单的加载反馈 (小白友好)
+            const btn = form.querySelector('button');
+            const originalText = btn.innerText;
+            btn.innerText = "正在硬核计算中... 🧠";
+            btn.disabled = true;
+
+            setTimeout(() => {
+                const userData = collectFormData();
+                const calculatedData = calculateHealthData(userData);
+                saveDataGlobally(calculatedData);
+                renderResults(calculatedData);
+                
+                // 恢复按钮
+                btn.innerText = originalText;
+                btn.disabled = false;
+            }, 1000); // 模拟1秒计算时间，增加仪式感
+        });
+
+        // 收集用户填写的表单数据
+        function collectFormData() {
+            const selectedTags = [];
+            document.querySelectorAll('.tag-checkbox:checked').forEach(checkbox => {
+                selectedTags.push(checkbox.value);
+            });
+
+            return {
+                height: parseFloat(document.getElementById('input-height').value),
+                weight: parseFloat(document.getElementById('input-weight').value),
+                age: parseInt(document.getElementById('input-age').value),
+                gender: document.getElementById('input-gender').value,
+                goal: document.getElementById('input-goal').value,
+                activityLevel: parseFloat(document.getElementById('input-activity').value),
+                preferences: selectedTags
+            };
+        }
+
+        // 核心算法 (保持原样)
+        function calculateHealthData(data) {
+            let bmr = 0;
+            if (data.gender === 'male') {
+                bmr = (10 * data.weight) + (6.25 * data.height) - (5 * data.age) + 5;
+            } else {
+                bmr = (10 * data.weight) + (6.25 * data.height) - (5 * data.age) - 161;
+            }
+
+            const tdee = bmr * data.activityLevel;
+
+            let targetCalories = tdee;
+            if (data.goal === 'lose') {
+                targetCalories = tdee - 500; 
+            } else if (data.goal === 'gain') {
+                targetCalories = tdee + 300;
+            }
+
+            // 评分计算逻辑 (保持原样)
+            const bmi = data.weight / Math.pow(data.height / 100, 2);
+            let score = 10;
+            const targetBmi = 22; 
+            
+            const bmiDiff = Math.abs(bmi - targetBmi); 
+            let deduct = Math.floor(bmiDiff / 1.5); 
+            score = 10 - deduct;
+
+            if (bmi > 24 && data.goal === 'lose') score += 1;
+            if (bmi < 18.5 && data.goal === 'gain') score += 1;
+
+            if (score > 10) score = 10;
+            if (score < 4) score = 4;
+
+            return {
+                ...data,
+                bmr: Math.round(bmr),
+                tdee: Math.round(tdee),
+                targetCalories: Math.round(targetCalories),
+                healthScore: score
+            };
+        }
+
+        // 将数据保存到本地
+        function saveDataGlobally(data) {
+            localStorage.setItem('globalHealthData', JSON.stringify(data));
+            console.log("数据已保存：", data);
+        }
+
+        // 渲染结果与触发动态特效
+        function renderResults(data) {
+            formSection.style.display = 'none';
+            resultSection.style.display = 'block';
+
+            document.getElementById('display-bmr').innerText = data.bmr + ' cCal';
+            document.getElementById('display-tdee').innerText = data.tdee + ' cCal';
+            document.getElementById('display-target').innerText = data.targetCalories + ' cCal';
+
+            // 分数跳动动画 (升级为更夸张的动画)
+            const scoreEl = document.getElementById('display-score');
+            scoreEl.innerText = data.healthScore;
+            scoreEl.style.animation = 'popScore 1s cubic-bezier(0.68, -0.55, 0.27, 1.55) forwards';
+
+            showBannerEffect(data.healthScore);
+        }
+
+        // 根据分数控制 Banner 文案及视觉特效 (加入大量 Emoji)
+        function showBannerEffect(score) {
+            const textEl = document.getElementById('banner-text');
+            const ctaTextEl = document.getElementById('cta-text');
+            
+            bottomBanner.className = ''; 
+            ctaTextEl.innerText = "查看专属食谱"; // 默认CTA
+
+            if (score === 10) {
+                textEl.innerText = "🎉【OMG！你已达成健身目标！遵循食谱与训练计划即可保持完美身材~ 💯】";
+                ctaTextEl.innerText = "保持完美身材";
+                triggerFireworks(); 
+            } else if (score === 8 || score === 9) {
+                textEl.innerText = "✨【太棒了！你距离目标只差一点点~ 点击查看专属食谱助力完美身材~ 💪】";
+                bottomBanner.classList.add('effect-glow');
+            } else if (score === 6 || score === 7) {
+                textEl.innerText = "🙌【稳住！您已经在路上啦~ 继续坚持，专属食谱帮你更进一步~ 🚀】";
+                bottomBanner.classList.add('effect-popup');
+            } else if (score === 5) {
+                textEl.innerText = "🚧【加油！距离目标还有一定差距~ AI食谱助你健康瘦身/增肌~ 🍎】";
+                bottomBanner.classList.add('effect-gradient');
+            } else { // 4分
+                textEl.innerText = "📢【别气馁！健身目标起步阶段~ 先从定制食谱开始改善环境~ 🥗】";
+                bottomBanner.classList.add('effect-arrow'); 
+                ctaTextEl.innerText = "从食谱开始改善";
+            }
+
+            setTimeout(() => {
+                bottomBanner.classList.add('show');
+            }, 800);
+        }
+
+        // 极简 JS 烟花特效 (保持原样)
+        function triggerFireworks() {
+            const canvas = document.getElementById('fireworks-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.style.display = 'block';
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const particles = [];
+            const colors = ['#FF6B6B', '#667EEA', '#764BA2', '#FED330', '#26DE81'];
+
+            for (let i = 0; i < 150; i++) { // 增加粒子数量
+                particles.push({
+                    x: canvas.width / 2,
+                    y: canvas.height / 3, // 稍微抬高烟花位置
+                    radius: Math.random() * 4 + 1,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    velocity: {
+                        x: (Math.random() - 0.5) * 12,
+                        y: (Math.random() - 0.5) * 12
+                    },
+                    alpha: 1
+                });
+            }
+
+            function animate() {
+                if (canvas.style.display === 'none') return;
+                requestAnimationFrame(animate);
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                particles.forEach((p, index) => {
+                    if (p.alpha <= 0) {
+                        particles.splice(index, 1);
+                    } else {
+                        p.velocity.y += 0.05; 
+                        p.x += p.velocity.x;
+                        p.y += p.velocity.y;
+                        p.alpha -= 0.008; 
+
+                        ctx.save();
+                        ctx.globalAlpha = p.alpha;
+                        ctx.beginPath();
+                        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2, false);
+                        ctx.fillStyle = p.color;
+                        ctx.fill();
+                        ctx.restore();
+                    }
+                });
+
+                if(particles.length === 0) {
+                    canvas.style.display = 'none';
+                }
+            }
+            animate();
+        }
+    </script>
+</body>
+</html>
